@@ -1,0 +1,67 @@
+#!/bin/bash
+set -euo pipefail
+dnf install -y docker
+systemctl enable --now docker
+systemctl enable --now amazon-ssm-agent
+
+cat > /usr/local/sbin/delma-prepare <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+device=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${volume_id}
+for ((i=0; i<120; i++)); do
+  [[ -b "$device" ]] && break
+  sleep 5
+done
+[[ -b "$device" ]]
+mkdir -p /srv/delma
+if ! mountpoint -q /srv/delma; then
+  if fs=$(blkid -p -s TYPE -o value "$device"); then
+    [[ "$fs" == ext4 ]]
+  else
+    code=$?
+    [[ "$code" == 2 ]]
+    [[ -z "$(wipefs --noheadings "$device")" ]]
+    mkfs.ext4 "$device"
+  fi
+  mount -t ext4 "$device" /srv/delma
+fi
+install -d -o 1000 -g 1000 -m 0750 /srv/delma/data
+SCRIPT
+chmod 0755 /usr/local/sbin/delma-prepare
+
+cat > /usr/local/sbin/delma-pull <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+export DOCKER_CONFIG
+DOCKER_CONFIG=$(mktemp -d)
+trap 'rm -r -- "$DOCKER_CONFIG"' EXIT
+aws ecr get-login-password --region '${region}' | docker login --username AWS --password-stdin '${registry}'
+docker pull '${image}'
+SCRIPT
+chmod 0755 /usr/local/sbin/delma-pull
+
+cat > /etc/systemd/system/delma.service <<'UNIT'
+[Unit]
+Description=Delma Garment Factory
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+TimeoutStartSec=15min
+Restart=always
+RestartSec=10
+ExecStartPre=/usr/local/sbin/delma-prepare
+ExecStartPre=/bin/sh -c 'docker image inspect ${image} >/dev/null 2>&1 || /usr/local/sbin/delma-pull'
+ExecStartPre=-/usr/bin/docker rm -f delma
+ExecStart=/usr/bin/docker run --rm --name delma --publish 4173:4173 --read-only --cap-drop=ALL --security-opt=no-new-privileges --log-opt max-size=10m --log-opt max-file=3 --mount type=bind,source=/srv/delma/data,target=/data --env DELMA_ORIGIN=${origin} --env DELMA_TRUST_ALB=1 ${image}
+ExecStop=/usr/bin/docker stop -t 15 delma
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now delma.service
+

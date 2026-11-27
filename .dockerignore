@@ -1,0 +1,11 @@
+**
+!*.mjs
+!public/
+!public/**
+!drizzle/
+!drizzle/**
+!migrations/
+!migrations/**
+!.openai/
+!.openai/hosting.json
+

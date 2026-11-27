@@ -18,7 +18,7 @@ async function api(path, body) {
     throw new Error('The factory service is unavailable. Check your connection and access.');
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error);
+  if (!response.ok) throw Object.assign(new Error(data.error), {status: response.status});
   return data;
 }
 
@@ -42,9 +42,33 @@ function submit(form, handler) {
 }
 
 const quote = pick('#quote-form');
-for (const link of document.querySelectorAll('[data-category]')) {
-  link.addEventListener('click', () => { quote.elements.category.value = link.dataset.category; });
+const catalogCards = pick('#catalog-cards');
+const catalogStatus = pick('#catalog-status');
+catalogCards.addEventListener('click', event => {
+  const link = event.target.closest('[data-category]');
+  if (link) quote.elements.category.value = link.dataset.category;
+});
+
+async function loadStorefrontCatalog() {
+  try {
+    const {items} = await api('catalog');
+    const select = quote.elements.category;
+    select.replaceChildren(new Option('Select a category', ''), ...items.map(item => new Option(item.name, item.name)));
+    catalogCards.innerHTML = items.map(item => {
+      const photo = item.image
+        ? '<img src="' + escape(item.image) + '" alt="' + escape(item.image_alt) + '" loading="lazy" referrerpolicy="no-referrer">'
+        : '<div class="catalog-placeholder" aria-hidden="true"></div>';
+      return '<article>' + photo + '<div><h3>' + escape(item.name) + '</h3><p>' + escape(item.description) +
+        '</p><a href="#quote" data-category="' + escape(item.name) + '">Request a quote</a></div></article>';
+    }).join('');
+    catalogStatus.textContent = items.length ? '' : 'There are no garment options available right now.';
+    quote.querySelector('button').disabled = !items.length;
+  } catch {
+    catalogStatus.textContent = 'Garment options are temporarily unavailable. Please reload to try again.';
+  }
 }
+
+if (location.pathname !== '/staff') loadStorefrontCatalog();
 submit(quote, async (fields, message) => {
   const {id} = await api('quote', fields);
   quote.reset();
@@ -57,6 +81,40 @@ const records = pick('#records');
 let state;
 let tab = 'Orders';
 let pending;
+
+let currentUser;
+let staffAccounts = [];
+let catalogItems = [];
+
+async function enterWorkspace() {
+  const message = pick('#staff-message');
+  try {
+    let session;
+    try {
+      session = await api('session');
+    } catch (error) {
+      if (error.status !== 403 && error.status !== 404) throw error;
+    }
+    if (session && !session.user) {
+      pick('#login').hidden = false;
+      message.textContent = '';
+      return;
+    }
+    currentUser = session?.user;
+    pick('#account-bar').hidden = !currentUser;
+    pick('[data-tab="Staff"]').hidden = currentUser?.role !== 'admin';
+    pick('[data-tab="Catalog"]').hidden = Boolean(session && currentUser?.role !== 'admin');
+    if (currentUser) pick('#identity').textContent = 'Signed in as ' + currentUser.name;
+    await refresh();
+    pick('#workspace').hidden = false;
+    pick('#login').hidden = true;
+    message.textContent = '';
+  } catch (error) {
+    message.classList.add('error');
+    message.textContent = error.message;
+  }
+}
+
 
 function render() {
   const {orders, stock, payments, events} = state;
@@ -95,6 +153,18 @@ function render() {
         badge(item.quantity <= item.reorder ? 'Low stock' : 'In stock'), action('Edit stock', 'stock', item.id)
       ]));
       break;
+    case 'Catalog':
+      content = table(['Garment', 'Description', 'Display order', 'Visibility', 'Manage'], catalogItems.map(item => [
+        escape(item.name), escape(item.description), item.position, badge(item.visible ? 'Visible' : 'Hidden'),
+        action('Edit garment', 'catalog-save', item.id)
+      ]));
+      break;
+    case 'Staff':
+      content = table(['Name', 'Email', 'Role', 'Account status', 'Manage'], staffAccounts.map(account => [
+        escape(account.name), escape(account.email), badge(account.role), badge(account.active ? 'Active' : 'Disabled'),
+        account.id === currentUser.id ? 'Current account' : action(account.active ? 'Disable' : 'Re-enable', 'staff-status', account.id)
+      ]));
+      break;
     case 'Payments':
       content = table(['Order', 'Customer', 'Order total', 'Received', 'Balance', 'Manage'], orders.filter(order => order.total != null).map(order => [
         escape(order.id), escape(order.customer), format(order.total, order.currency), format(order.paid, order.currency),
@@ -105,7 +175,7 @@ function render() {
       break;
   }
   records.innerHTML = '<div class="table-heading"><h2>' + tab + '</h2>' +
-    (tab === 'Inventory' ? action('Add material', 'stock', '') : '') + '</div>' + content;
+    (tab === 'Inventory' ? action('Add material', 'stock', '') : tab === 'Staff' ? action('Add staff', 'staff-new', '') : tab === 'Catalog' ? action('Add garment', 'catalog-save', '') : '') + '</div>' + content;
 }
 
 async function refresh() {
@@ -132,11 +202,41 @@ function edit(key, id) {
         input('On hand', 'quantity', 'type="number" min="0" max="100000000"' + value(material?.quantity ?? 0)) +
         input('Reorder level', 'reorder', 'type="number" min="0" max="100000000"' + value(material?.reorder ?? 0));
       break;
+    case 'catalog-save': {
+      const item = catalogItems.find(entry => entry.id === id);
+      title = item ? 'Edit garment' : 'Add garment';
+      pending.version = item?.version;
+      fields = input('Garment name', 'name', 'maxlength="120"' + value(item?.name)) +
+        input('Display order', 'position', 'type="number" min="0" max="10000"' + value(item?.position ?? 50)) +
+        '<label class="wide">Description<textarea name="description" maxlength="600" rows="3" required>' + escape(item?.description) + '</textarea></label>' +
+        '<label class="wide">Image URL (optional)<input name="image" maxlength="1200" placeholder="https://..."' + value(item?.image) + '></label>' +
+        '<label class="wide">Image description<input name="image_alt" maxlength="180"' + value(item?.image_alt) + '></label>' +
+        '<label>Visibility<select name="visible"><option value="1">Visible</option><option value="0"' + (item?.visible === 0 ? ' selected' : '') + '>Hidden</option></select></label>';
+      break;
+    }
+    case 'staff-new':
+      title = 'Add staff account';
+      fields = input('Full name', 'name', 'maxlength="100"') + input('Email', 'email', 'type="email" maxlength="160"') +
+        '<label>Role<select name="role"><option value="staff">Staff</option><option value="admin">Administrator</option></select></label>' +
+        input('Temporary password', 'password', 'type="password" minlength="12" maxlength="128" autocomplete="new-password"');
+      break;
+    case 'staff-status': {
+      const account = staffAccounts.find(item => item.id === id);
+      title = account.active ? 'Disable account' : 'Re-enable account';
+      pending.active = !account.active;
+      fields = '<p class="wide">' + title + ' for <strong>' + escape(account.name) + '</strong>?</p>';
+      break;
+    }
+    case 'password':
+      title = 'Change password';
+      fields = input('Current password', 'current', 'type="password" maxlength="128" autocomplete="current-password"') +
+        input('New password', 'password', 'type="password" minlength="12" maxlength="128" autocomplete="new-password"');
+      break;
     case 'confirm':
       title = 'Confirm order';
       fields = '<p class="wide muted">Confirm ' + escape(order.id) + ' after the customer has approved the quote.</p>' +
         input('Agreed order total', 'total', 'inputmode="decimal" placeholder="0.00"') +
-        '<label>Currency<select name="currency"><option>LKR</option><option>USD</option><option>GBP</option><option>EUR</option></select></label>';
+        '<label>Currency<select name="currency"><option>NGN</option><option>LKR</option><option>USD</option><option>GBP</option><option>EUR</option></select></label>';
       break;
     case 'advance':
       title = 'Update production';
@@ -159,10 +259,17 @@ function edit(key, id) {
 
 editor.querySelector('[data-close]').addEventListener('click', () => editor.close());
 submit(editForm, async fields => {
-  await api('action', {...pending, ...fields});
+  const endpoints = {'staff-new': 'staff', 'staff-status': 'staff-status', password: 'password', 'catalog-save': 'catalog-manage'};
+  await api(endpoints[pending.action] || 'action', {...pending, ...fields});
+  if (pending.action === 'password') {
+    location.reload();
+    return;
+  }
   editor.close();
   const message = pick('#staff-message');
   try {
+    if (tab === 'Staff') staffAccounts = (await api('staff')).staff;
+    if (tab === 'Catalog') catalogItems = (await api('catalog-manage')).items;
     await refresh();
     message.classList.remove('error');
     message.textContent = 'Changes saved.';
@@ -176,21 +283,62 @@ if (location.pathname === '/staff') {
   document.title = 'Staff portal | Delma Garment Factory';
   pick('#storefront').hidden = true;
   pick('#staff').hidden = false;
-  const message = pick('#staff-message');
-  refresh().then(() => {
-    pick('#workspace').hidden = false;
-    message.textContent = '';
-  }).catch(error => {
-    message.classList.add('error');
-    message.textContent = error.message;
+  enterWorkspace();
+  submit(pick('#login'), async fields => {
+    await api('login', fields);
+    pick('#login').reset();
+    await enterWorkspace();
   });
-  pick('.tabs').addEventListener('click', event => {
+  pick('#sign-out').addEventListener('click', async () => {
+    try {
+      await api('logout', {});
+      location.reload();
+    } catch (error) {
+      pick('#staff-message').textContent = error.message;
+    }
+  });
+  pick('#change-password').addEventListener('click', () => edit('password', ''));
+  pick('.tabs').addEventListener('click', async event => {
     if (!event.target.dataset.tab) return;
-    tab = event.target.dataset.tab;
-    render();
+    try {
+      if (event.target.dataset.tab === 'Staff') staffAccounts = (await api('staff')).staff;
+      if (event.target.dataset.tab === 'Catalog') catalogItems = (await api('catalog-manage')).items;
+      tab = event.target.dataset.tab;
+      render();
+    } catch (error) {
+      pick('#staff-message').textContent = error.message;
+    }
   });
+
   records.addEventListener('click', event => {
     const button = event.target.closest('[data-action]');
     if (button) edit(button.dataset.action, button.dataset.id);
   });
+}
+
+const factoryBackground = pick('#factory-background');
+if (factoryBackground?.dataset.src && location.pathname !== '/staff') {
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  factoryBackground.defaultPlaybackRate = 0.5;
+  const playBackground = async () => {
+    factoryBackground.muted = true;
+    factoryBackground.hidden = false;
+    factoryBackground.src ||= factoryBackground.dataset.src;
+    factoryBackground.playbackRate = factoryBackground.defaultPlaybackRate;
+    try {
+      await factoryBackground.play();
+    } catch {
+      factoryBackground.hidden = true;
+    }
+  };
+  const stopBackground = () => {
+    factoryBackground.pause();
+    factoryBackground.hidden = true;
+  };
+
+  motionPreference.addEventListener?.('change', () => {
+    if (motionPreference.matches) stopBackground();
+    else void playBackground();
+  });
+  if (!motionPreference.matches) void playBackground();
 }

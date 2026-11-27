@@ -3,47 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172c25">
+<meta name="theme-color" content="#102632">
 <meta name="description" content="Request a bulk garment quote from Delma Garment Factory.">
 <title>Delma Garment Factory | Bulk Apparel</title>
-<link rel="stylesheet" href="/style.css">
-<script type="module" src="/app.js"></script>
+<link rel="stylesheet" href="/style.css?v=hero-full-frame">
+<script type="module" src="/app.js?v=hero-playback-5"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="wrap nav">
-<a class="brand" href="/" aria-label="Delma Garment Factory home"><span class="mark">D</span><span><b>DELMA</b><small>GARMENT FACTORY</small></span></a>
-<nav aria-label="Main navigation"><a href="/#catalog">Garments</a><a href="/#process">How it works</a><a href="/staff">Staff portal</a></nav>
+<header class="header"><div class="site-banner">Custom garment production and bulk orders</div><div class="wrap nav">
+<a class="brand" href="/" aria-label="Delma Garment Factory home"><img src="/delma-logo.jpg" width="108" height="61" alt="Delma Garment Factory"></a>
+<nav aria-label="Main navigation"><a href="/">Home</a><a href="/#catalog">Products</a><a href="/#about">About Us</a><a href="/#quote">Contact</a><a href="/#work">Video Gallery</a><a href="/staff">Staff portal</a></nav>
 <a class="button nav-quote" href="/#quote">Request a quote</a>
 </div></header>
 <main id="main">
 <div id="storefront">
-<section class="hero"><div class="wrap hero-inner">
-<div class="hero-copy"><p class="eyebrow"><span></span> BULK GARMENT ORDERS</p><h1>Made to order.<br><em>Built for bulk.</em></h1><p class="hero-description">Outfit your team, stock your brand, or plan your next event with garments made to your specifications.</p><div class="actions"><a class="button" href="#quote">Request a bulk quote</a><a class="button outline" href="#catalog">Explore garments</a></div></div>
-<figure class="hero-image"><img src="/atelier.jpg" alt="Hands guiding fabric through a sewing machine" fetchpriority="high"><figcaption><span></span> CUT &amp; SEW</figcaption></figure>
+<section class="hero hero--background" aria-labelledby="hero-title"><div class="wrap hero-inner">
+  <div class="hero-copy">
+    <p class="eyebrow">DELMA GARMENT FACTORY</p>
+    <h1 id="hero-title">Your designs.<br><em>Made in batches.</em></h1>
+    <p class="hero-description">Custom clothing for brands, teams and events. From Nigerian native wear to uniforms and branded basics, tell us what you need and get a quote for your batch.</p>
+    <div class="actions"><a class="button" href="#quote">Start a production brief</a><a class="button outline" href="#catalog">Explore garments</a></div>
+  </div>
+  <figure class="hero-image">
+    <img src="/delma-floor.jpg" alt="Garments and sewing stations on Delma’s factory floor" fetchpriority="high">
+    <video id="factory-background" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+  </figure>
 </div></section>
-<div class="spec-strip"><div class="wrap"><span>◫ &nbsp; Bulk quantities</span><span>◇ &nbsp; Custom specifications</span><span>◎ &nbsp; Quotes for your project</span></div></div>
 <section class="wrap section" id="catalog"><p class="eyebrow">GARMENT OPTIONS</p><h2>What are you making?</h2><p class="intro">Choose a category to start your quote. Tell us your preferred fabric, colours, sizes, and branding.</p>
-<div class="cards">
-<article><img src="/apparel.jpg" alt="Casual garments on hangers" loading="lazy"><div><h3>T-shirts &amp; polos</h3><p>Branded basics for teams, events, and merchandise.</p><a href="#quote" data-category="T-shirts &amp; polos">Request a quote</a></div></article>
-<article><img src="/workwear.jpg" alt="Garments displayed for selection" loading="lazy"><div><h3>Uniforms &amp; workwear</h3><p>Coordinated apparel for staff and organisations.</p><a href="#quote" data-category="Uniforms &amp; workwear">Request a quote</a></div></article>
-<article><img src="/custom.jpg" alt="Rows of garments on a clothing rack" loading="lazy"><div><h3>Custom apparel</h3><p>Share a reference or a specification for your own garment.</p><a href="#quote" data-category="Custom apparel">Request a quote</a></div></article>
+<p id="catalog-status" role="status">Loading garments…</p><div class="cards" id="catalog-cards"></div></section>
+<section class="showcase section" id="work"><div class="wrap">
+  <div class="section-heading"><h2>Video Gallery</h2><a class="section-link" href="https://www.instagram.com/delmagarmentfactory/" target="_blank" rel="noopener noreferrer">More from Delma on Instagram</a></div>
+  <div class="work-grid">
+    <article class="work-card">
+      <video class="work-visual" src="/factory-floor.mp4" poster="/delma-floor.jpg" controls muted playsinline preload="none" aria-label="Delma factory-floor video"></video>
+      <div class="work-caption"><h3>On the factory floor</h3></div>
+    </article>
+    <article class="work-card">
+      <a class="work-visual" href="https://www.instagram.com/delmagarmentfactory/reel/DfiSm-aOg2z/" target="_blank" rel="noopener noreferrer" aria-label="Watch At the cutting table on Instagram"><img src="/delma-cutting.jpg" alt="Hands guiding a fabric cutter across the cutting table" loading="lazy"><span class="play" aria-hidden="true">▶</span></a>
+      <div class="work-caption"><h3>At the cutting table</h3><a href="https://www.instagram.com/delmagarmentfactory/reel/DfiSm-aOg2z/" target="_blank" rel="noopener noreferrer">Watch reel on Instagram</a></div>
+    </article>
+    <article class="work-card">
+      <a class="work-visual brand-photo" href="https://www.instagram.com/delmagarmentfactory/p/DOv3c4oDGLw/" target="_blank" rel="noopener noreferrer" aria-label="View Meet Delma on Instagram"><img src="/delma-intro.jpg" alt="Delma’s Instagram introduction, with the words Where ideas become garments" loading="lazy"></a>
+      <div class="work-caption"><h3>Meet Delma</h3><a href="https://www.instagram.com/delmagarmentfactory/p/DOv3c4oDGLw/" target="_blank" rel="noopener noreferrer">View photo on Instagram</a></div>
+    </article>
+  </div>
 </div></section>
+<section class="wrap section" id="about"><p class="eyebrow">ABOUT DELMA</p><h2>Delma Garment Factory</h2><p class="intro">Delma makes garments to order for teams, businesses, event organisers, and clothing brands. Our bulk-order range includes Nigerian native wear, T-shirts and polos, uniforms, workwear, and custom apparel.</p><p class="intro">Tell us what you want to make, how many pieces you need, and when you need them. Share your sizing, fabrics, colours, or branding requirements so we can quote for your batch.</p><a class="button" href="#quote">Request a bulk quote</a></section>
 <section class="process section" id="process"><div class="wrap"><p class="eyebrow">HOW IT WORKS</p><h2>From brief to batch.</h2><ol class="steps"><li><h3>Share your brief</h3><p>Send your garment type, quantity, and target date.</p></li><li><h3>Review your quote</h3><p>Agree on specifications, pricing, and schedule with Delma.</p></li><li><h3>Approve production</h3><p>Confirm your order so the factory can schedule your batch.</p></li></ol></div></section>
-<section class="wrap section quote" id="quote"><div><p class="eyebrow">BULK ORDERS</p><h2>Let’s talk about<br>your next batch.</h2><p>Share your requirements to request a quote. Have a reference photo or a question? You can also reach Delma on Facebook.</p><a href="https://www.facebook.com/delmagarmentfactory01/" rel="noopener noreferrer" target="_blank">Visit Delma on Facebook</a></div>
+<section class="wrap section quote" id="quote"><div><p class="eyebrow">BULK ORDERS</p><h2>Let’s talk about<br>your next batch.</h2><p>Share your requirements to request a quote. Have a reference photo or a question? You can also reach Delma on social media.</p><div class="social-links"><a href="https://www.facebook.com/delmagarmentfactory01/" rel="noopener noreferrer" target="_blank">Visit Delma on Facebook</a><a href="https://www.instagram.com/delmagarmentfactory/" rel="noopener noreferrer" target="_blank">Instagram</a></div></div>
 <form id="quote-form" class="panel form-grid">
 <label>Name or company<input name="customer" maxlength="120" autocomplete="organization" required></label>
 <label>Email<input name="email" type="email" maxlength="160" autocomplete="email" required></label>
-<label>Garment type<select name="category" required><option value="">Select a category</option><option>T-shirts &amp; polos</option><option>Uniforms &amp; workwear</option><option>Custom apparel</option></select></label>
+<label>Garment type<select name="category" required><option value="">Select a category</option></select></label>
 <label>Quantity<input name="quantity" type="number" min="1" max="1000000" required></label>
 <label>Target date <small>(optional)</small><input name="due" type="date"></label>
 <label class="wide">Specifications<textarea name="notes" rows="4" maxlength="2500" placeholder="Sizes, fabric, colours, artwork or other requirements"></textarea></label>
-<div class="wide"><button class="button">Send quote request</button><p class="message" role="status"></p></div>
+<div class="wide"><button class="button" disabled>Send quote request</button><p class="message" role="status"></p></div>
 </form></section>
 </div>
 <section id="staff" class="wrap section" hidden><p class="eyebrow">FACTORY OPERATIONS</p><h1>Staff portal</h1><p id="staff-message" role="status">Loading factory records…</p>
-<div id="workspace" hidden><div id="metrics" class="metrics"></div><nav class="tabs" aria-label="Factory modules"><button data-tab="Orders">Orders</button><button data-tab="Production">Production</button><button data-tab="Inventory">Inventory</button><button data-tab="Payments">Payments</button></nav><section id="records" class="panel"></section></div></section>
+<form id="login" class="panel form-grid login" hidden>
+<label>Email<input name="email" type="email" maxlength="160" autocomplete="username" required></label>
+<label>Password<input name="password" type="password" maxlength="128" autocomplete="current-password" required></label>
+<div class="wide"><button class="button">Sign in</button><p class="message" role="status"></p></div>
+</form>
+<div id="workspace" hidden><div id="account-bar" class="account-bar" hidden><span id="identity"></span><button class="secondary" id="change-password">Change password</button><button class="secondary" id="sign-out">Sign out</button></div><div id="metrics" class="metrics"></div><nav class="tabs" aria-label="Factory modules"><button data-tab="Orders">Orders</button><button data-tab="Production">Production</button><button data-tab="Inventory">Inventory</button><button data-tab="Payments">Payments</button><button data-tab="Catalog" hidden>Catalog</button><button data-tab="Staff" hidden>Staff</button></nav><section id="records" class="panel"></section></div></section>
 </main>
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark">D</span><span><b>DELMA</b><small>GARMENT FACTORY</small></span></a><a href="https://www.facebook.com/delmagarmentfactory01/" target="_blank" rel="noopener noreferrer">Facebook</a></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/delma-logo.jpg" width="108" height="61" alt="Delma Garment Factory"></a><nav class="social-links" aria-label="Social media"><a href="https://www.facebook.com/delmagarmentfactory01/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/delmagarmentfactory/" rel="noopener noreferrer" target="_blank">Instagram</a></nav></div></footer>
 <dialog id="editor"><form method="dialog" class="form-grid"><div class="wide dialog-heading"><h2></h2><button type="button" data-close aria-label="Close dialog">×</button></div><div class="wide fields form-grid"></div><div class="wide"><button class="button">Save</button><p class="message" role="status"></p></div></form></dialog>
 </body></html>
