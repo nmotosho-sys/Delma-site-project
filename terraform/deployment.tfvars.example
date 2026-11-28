@@ -1,0 +1,7 @@
+region          = "eu-west-2"
+name            = "delma-garment"
+domain          = "garments.example.com"
+certificate_arn = "arn:aws:acm:eu-west-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+# zone_id       = "Z0123456789EXAMPLE"
+# Placeholder for the initial ECR-only apply. Replace with the release digest before a full apply.
+image_digest     = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
