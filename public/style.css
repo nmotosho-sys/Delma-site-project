@@ -26,27 +26,51 @@
 .cards article{display:flex;flex-direction:column;border-radius:8px}.cards article>div:not(.catalog-placeholder){display:flex;flex-direction:column;flex:1;padding:18px}.cards article a{margin-top:auto}
 .cards img,.cards article .catalog-placeholder{aspect-ratio:1.42}.cards p{min-height:auto}
 .showcase{background:#e8f4f6}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px}
-.section-link,.work-caption a{font-weight:800;text-underline-offset:4px}.work-grid{display:grid;grid-template-columns:1.14fr .86fr;gap:18px}
+.section-link,.work-caption a{font-weight:800;text-underline-offset:4px}.work-grid{display:grid;grid-template-columns:1.14fr .86fr;gap:18px;align-items:start}
 .work-card{background:white;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.work-visual{display:block;position:relative;aspect-ratio:1.65;background:#102632}
-.work-visual img{display:block;width:100%;height:100%;object-fit:cover}.work-visual.brand-photo{background:#e7f6fa}.brand-photo img{object-fit:contain}
+/* Gallery frames: fixed height so both columns align, no dead space under a card.
+   Media fills the frame with cover (video and img both), so nothing letterboxes. */
+.work-visual{display:block;position:relative;width:100%;height:clamp(240px,26vw,360px);background:#102632;overflow:hidden}
+.work-visual img{display:block;width:100%;height:100%;object-fit:cover}
+/* Card 1's video IS the .work-visual element; keep the frame's fixed height
+   (no height override, or it would resolve against the stretched card). */
+video.work-visual{display:block;width:100%;object-fit:cover}
+/* Keep the pale blue only as a fallback; crop card 3 like the others instead of letterboxing */
+.work-visual.brand-photo{background:#e7f6fa}.work-visual.brand-photo img{object-fit:cover}
 .play{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:white;color:#153746;font-size:21px}
 .work-caption{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:17px 20px}
 #about .intro{max-width:720px}.process{background:#eaf2f5}.steps{gap:26px}footer .mark{background:#79def3;color:#132734}
-@media(max-width:1000px){.header .nav{min-height:76px}.nav nav{gap:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:800px){.hero-inner{grid-template-columns:1fr}.hero-image{aspect-ratio:1.6}.section-heading{align-items:start;flex-direction:column}.work-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:540px){.site-banner{font-size:.81rem}.cards,.work-grid{grid-template-columns:1fr}.hero h1{font-size:clamp(2.85rem,13vw,4.1rem)}.nav nav{gap:10px 18px}.hero-image{aspect-ratio:1.28}.work-caption{padding:15px}.section{padding-block:44px}#catalog{padding-top:44px}}
+/* ===== Two-column hero: copy left, video pane right, edge-to-edge ===== */
+.hero--background{position:relative;isolation:isolate;background:#102632;color:white;
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  padding-inline:max(32px, calc((100% - 1216px) / 2));
+  padding-left:max(32px, calc((100% - 1216px) / 2));
+  padding-right:0;
+  min-height:clamp(510px,66vh,730px)}
 
-.hero--background{position:relative;isolation:isolate;background:#102632;color:white}
-.hero--background .hero-inner{display:flex;align-items:center;min-height:clamp(510px,66vh,730px);padding-bottom:100px}
-.hero--background .hero-copy{z-index:1;max-width:690px}
-.hero--background .hero-image{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;background:#102632}
-.hero--background .hero-image img,.hero--background video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 47%}
-.hero--background video{object-fit:contain;object-position:center;background:#102632}
-@media(min-width:801px){.hero--background video{object-position:80% center}}
-.hero--background .hero-image::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#102632f5 0%,#102632df 40%,#10263239 73%,#1026320d);pointer-events:none}
-.hero--background .hero-image figcaption{z-index:2;left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;background:#102632}
-.hero--background figcaption button{background:none;border:0;color:white;padding:12px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.hero--background .hero-inner{display:contents}
+
+.hero--background .hero-copy{z-index:1;max-width:690px;
+  padding-block:clamp(36px,6vw,88px) 100px;align-self:center}
+
+.hero--background .hero-image{position:relative;inset:auto;
+  align-self:stretch;justify-self:stretch;height:100%;
+  aspect-ratio:auto;border-radius:0;background:#102632;overflow:hidden}
+
+.hero--background .hero-image img,
+.hero--background video{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 47%}
+
+.hero--background video{object-position:center 47%;background:#102632}
+
+.hero--background .hero-image::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#102632f5 0%,#102632d9 34%,#10263259 56%,#10263200 74%);
+  pointer-events:none}
+
+.hero--background .hero-image figcaption{z-index:2;left:auto;display:flex;flex-wrap:wrap;
+  justify-content:flex-end;background:#102632}
+.hero--background figcaption button{background:none;border:0;color:white;padding:12px 14px;
+  font:inherit;font-size:.9rem;cursor:pointer}
 .hero--background figcaption button:hover{text-decoration:underline}
 .hero--background .eyebrow,.hero--background h1 em{color:#79def3}
 .hero--background .hero-description{color:#eff7fa}
@@ -54,4 +78,15 @@
 .hero--background .button:not(.outline):hover{background:#adf0ff}
 .hero--background .outline{color:white;border-color:#d8eaef}
 .hero--background .outline:hover{background:#244653}
-@media(max-width:540px){.hero--background .hero-inner{min-height:525px}.hero--background .hero-image::after{background:linear-gradient(180deg,#102632c9 0%,#102632c9 56%,#10263240 100%)}}
+
+@media(max-width:1000px){.header .nav{min-height:76px}.nav nav{gap:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.hero-inner{grid-template-columns:1fr}.hero-image{aspect-ratio:1.6}.section-heading{align-items:start;flex-direction:column}.work-grid{grid-template-columns:1fr 1fr}
+  /* Hero stacks: copy on top, video pane full width below */
+  .hero--background{display:flex;flex-direction:column;align-items:stretch;padding-inline:0;min-height:0}
+  .hero--background .hero-inner{display:block}
+  .hero--background .hero-copy{max-width:none;padding:clamp(36px,6vw,88px) 18px 0}
+  .hero--background .hero-image{position:relative;height:auto;aspect-ratio:1.6;width:100%}
+  .hero--background .hero-image::after{background:linear-gradient(180deg,#102632c9 0%,#10263299 45%,#10263200 100%)}
+}
+@media(max-width:540px){.site-banner{font-size:.81rem}.cards,.work-grid{grid-template-columns:1fr}.hero h1{font-size:clamp(2.85rem,13vw,4.1rem)}.nav nav{gap:10px 18px}.hero-image{aspect-ratio:1.28}.work-caption{padding:15px}.section{padding-block:44px}#catalog{padding-top:44px}}
+@media(max-width:540px){.hero--background .hero-inner{min-height:525px}.hero--background .hero-image{aspect-ratio:1.28}.hero--background .hero-image::after{background:linear-gradient(180deg,#102632c9 0%,#102632c9 56%,#10263240 100%)}}
