@@ -1,0 +1,237 @@
+/* Delma site-wide motion system. Loaded after style.css; only touches
+   presentation (transform/opacity). All "hidden until reveal" rules are
+   gated behind html.js-anim so content stays visible without JS. */
+
+:root{
+  --anim-ease:cubic-bezier(0.22,1,0.36,1);
+  --anim-ease-out:cubic-bezier(0.16,1,0.3,1);
+  --dur-fast:150ms;
+  --dur-hover:220ms;
+  --dur-dropdown:250ms;
+  --dur-modal:300ms;
+  --dur-reveal:600ms;
+  --dur-page:260ms;
+  --dur-accordion:300ms;
+  --dur-image:400ms;
+  --anim-stagger:90ms;
+  --anim-shift:16px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  :root{
+    --dur-fast:1ms;
+    --dur-hover:1ms;
+    --dur-dropdown:1ms;
+    --dur-modal:1ms;
+    --dur-reveal:1ms;
+    --dur-page:1ms;
+    --dur-accordion:1ms;
+    --dur-image:1ms;
+    --anim-stagger:0ms;
+    --anim-shift:0px;
+  }
+}
+
+/* ---------- Generic scroll reveal ---------- */
+html.js-anim [data-animate]{
+  opacity:0;
+  transition:opacity var(--dur-reveal) var(--anim-ease),
+    transform var(--dur-reveal) var(--anim-ease);
+}
+html.js-anim [data-animate="fade-up"]{transform:translateY(var(--anim-shift))}
+html.js-anim [data-animate="fade-in"]{transform:none}
+html.js-anim [data-animate="scale-in"]{transform:scale(.96)}
+html.js-anim [data-animate="stagger"]{transform:translateY(var(--anim-shift))}
+
+/* Stagger: direct children step in one after another. --i is set by JS. */
+html.js-anim [data-animate="stagger"]>*{
+  opacity:0;
+  transform:translateY(var(--anim-shift));
+  transition:opacity var(--dur-reveal) var(--anim-ease),
+    transform var(--dur-reveal) var(--anim-ease);
+  transition-delay:calc(var(--i, 0) * var(--anim-stagger));
+}
+html.js-anim [data-animate].is-visible,
+html.js-anim [data-animate].is-visible>*{
+  opacity:1;
+  transform:none;
+}
+
+/* Reduced motion: everything toggles instantly, nothing stays hidden. */
+@media (prefers-reduced-motion: reduce){
+  html.js-anim [data-animate],
+  html.js-anim [data-animate="stagger"]>*{
+    opacity:1;
+    transition:opacity 1ms linear;
+    transform:none;
+  }
+}
+
+/* ---------- Hero entrance (CSS keyframes, not the observer) ---------- */
+@keyframes anim-rise{
+  from{opacity:0;transform:translateY(var(--anim-shift))}
+  to{opacity:1;transform:none}
+}
+html.js-anim .hero--background .hero-copy>*,
+html.js-anim .hero--background .hero-image{
+  animation:anim-rise var(--dur-reveal) var(--anim-ease) both;
+}
+html.js-anim .hero--background .hero-copy>*:nth-child(1){animation-delay:0ms}
+html.js-anim .hero--background .hero-copy>*:nth-child(2){animation-delay:100ms}
+html.js-anim .hero--background .hero-copy>*:nth-child(3){animation-delay:200ms}
+html.js-anim .hero--background .hero-copy>*:nth-child(4){animation-delay:300ms}
+html.js-anim .hero--background .hero-image{animation-delay:400ms}
+
+/* No hero entrance under reduced motion; the copy appears statically. */
+@media (prefers-reduced-motion: reduce){
+  html.js-anim .hero--background .hero-copy>*,
+  html.js-anim .hero--background .hero-image{
+    animation:none;
+    opacity:1;
+    transform:none;
+  }
+}
+
+/* ---------- Header on scroll ---------- */
+/* Shadow only (no min-height) so we animate compositor-friendly props, not layout. */
+.header{transition:box-shadow var(--dur-hover) var(--anim-ease),
+  background-color var(--dur-hover) var(--anim-ease)}
+.header.is-scrolled{box-shadow:0 8px 24px rgba(16,38,50,.10)}
+
+/* Nav underline + aria-current */
+.nav nav a{transition:color var(--dur-hover) var(--anim-ease)}
+.nav nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.nav nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:5px}
+
+/* ---------- Cards ---------- */
+@media (hover: hover){
+  .cards article,
+  .work-card,
+  .metrics article{
+    transition:transform var(--dur-hover) var(--anim-ease),
+      box-shadow var(--dur-hover) var(--anim-ease);
+  }
+  .cards article:hover,
+  .work-card:hover,
+  .metrics article:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 28px rgba(16,38,50,.13);
+  }
+  .cards img,
+  .work-visual img{
+    transition:transform var(--dur-hover) var(--anim-ease);
+  }
+  .cards article:hover img,
+  .work-card:hover .work-visual img{
+    transform:scale(1.03);
+  }
+}
+
+/* ---------- Buttons ---------- */
+.button,.secondary{
+  transition:background-color var(--dur-fast) var(--anim-ease),
+    transform var(--dur-fast) var(--anim-ease),
+    border-color var(--dur-fast) var(--anim-ease);
+}
+.button:active,.secondary:active{transform:scale(.98)}
+
+/* Loading affordance on submit buttons (added via delegated submit). */
+.is-loading{position:relative;color:transparent!important;pointer-events:none}
+.is-loading::after{
+  content:"";
+  position:absolute;inset:50% auto auto 50%;
+  width:1em;height:1em;margin:-0.5em 0 0 -0.5em;
+  border:2px solid rgba(255,255,255,.45);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:anim-spin .7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce){
+  .is-loading::after{animation-duration:1ms;animation-iteration-count:1}
+}
+@keyframes anim-spin{to{transform:rotate(360deg)}}
+
+/* ---------- Images ---------- */
+html.js-anim img{opacity:0;transition:opacity var(--dur-image) var(--anim-ease-out)}
+html.js-anim img.is-loaded{opacity:1}
+html.js-anim img.is-broken{
+  opacity:1;
+  background:linear-gradient(140deg,#e9eee4,#d9ef84);
+}
+@media (prefers-reduced-motion: reduce){
+  html.js-anim img{transition:opacity 1ms linear}
+}
+
+/* ---------- Forms ---------- */
+input,select,textarea{
+  transition:border-color var(--dur-fast) var(--anim-ease),
+    box-shadow var(--dur-fast) var(--anim-ease);
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:#11748b;
+  box-shadow:0 0 0 3px rgba(17,116,139,.18);
+}
+input:user-invalid,select:user-invalid,textarea:user-invalid{
+  border-color:#c0584d;
+  box-shadow:0 0 0 3px rgba(192,88,77,.15);
+}
+.message{transition:opacity var(--dur-page) var(--anim-ease),color var(--dur-page) var(--anim-ease)}
+.message:not(:empty){opacity:1}
+.message.error{color:#b23a2f}
+
+/* ---------- Modal dialog ---------- */
+dialog#editor{
+  opacity:1;
+  transform:none;
+  transition:opacity var(--dur-modal) var(--anim-ease-out),
+    transform var(--dur-modal) var(--anim-ease-out),
+    overlay var(--dur-modal) var(--anim-ease-out) allow-discrete,
+    display var(--dur-modal) var(--anim-ease-out) allow-discrete;
+}
+/* Entrance: browser interpolates from this starting state on open. */
+@starting-style{
+  dialog#editor[open]{opacity:0;transform:scale(.97)}
+}
+/* Exit: JS adds .is-closing then calls close() on transitionend. */
+dialog#editor.is-closing{opacity:0;transform:scale(.97)}
+
+/* ---------- Tabs / records ---------- */
+html.js-anim #records>*{
+  animation:anim-rise var(--dur-page) var(--anim-ease) both;
+}
+@media (prefers-reduced-motion: reduce){
+  html.js-anim #records>*{animation-duration:1ms}
+}
+
+/* ---------- Back to top ---------- */
+.to-top{
+  position:fixed;
+  right:20px;bottom:20px;
+  width:46px;height:46px;
+  display:grid;place-items:center;
+  border:0;border-radius:50%;
+  background:#102632;color:#79def3;
+  box-shadow:0 8px 24px rgba(16,38,50,.28);
+  cursor:pointer;
+  z-index:8;
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity var(--dur-hover) var(--anim-ease),
+    transform var(--dur-hover) var(--anim-ease),
+    background-color var(--dur-hover) var(--anim-ease);
+}
+.to-top::before{content:"\2191";font-size:20px;line-height:1}
+.to-top:hover{background:#1b4859}
+.to-top.is-visible{opacity:1;transform:none}
+
+/* ---------- Optional scroll progress bar ---------- */
+.scroll-progress{
+  position:fixed;top:0;left:0;
+  height:2px;width:100%;
+  transform-origin:0 50%;
+  transform:scaleX(var(--scroll-progress,0));
+  background:#11748b;
+  z-index:9;
+  pointer-events:none;
+}

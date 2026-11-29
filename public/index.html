@@ -7,7 +7,11 @@
 <meta name="description" content="Request a bulk garment quote from Delma Garment Factory.">
 <title>Delma Garment Factory | Bulk Apparel</title>
 <link rel="stylesheet" href="/style.css?v=hero-full-frame">
+<!-- site-wide motion styles (loaded after style.css) -->
+<link rel="stylesheet" href="/animations.css?v=anim-1">
 <script type="module" src="/app.js?v=hero-playback-5"></script>
+<!-- site-wide motion + interactions -->
+<script type="module" src="/animations.js?v=anim-1"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -20,21 +24,22 @@
 <div id="storefront">
 <section class="hero hero--background" aria-labelledby="hero-title"><div class="wrap hero-inner">
   <div class="hero-copy">
-    <p class="eyebrow">DELMA GARMENT FACTORY</p>
-    <h1 id="hero-title">Your designs.<br><em>Made in batches.</em></h1>
-    <p class="hero-description">Custom clothing for brands, teams and events. From Nigerian native wear to uniforms and branded basics, tell us what you need and get a quote for your batch.</p>
-    <div class="actions"><a class="button" href="#quote">Start a production brief</a><a class="button outline" href="#catalog">Explore garments</a></div>
+    <!-- hero entrance handled by CSS keyframes (data-animate marks intent) -->
+    <p class="eyebrow" data-animate="fade-up">DELMA GARMENT FACTORY</p>
+    <h1 id="hero-title" data-animate="fade-up">Your designs.<br><em>Made in batches.</em></h1>
+    <p class="hero-description" data-animate="fade-up">Custom clothing for brands, teams and events. From Nigerian native wear to uniforms and branded basics, tell us what you need and get a quote for your batch.</p>
+    <div class="actions" data-animate="fade-up"><a class="button" href="#quote">Start a production brief</a><a class="button outline" href="#catalog">Explore garments</a></div>
   </div>
-  <figure class="hero-image">
+  <figure class="hero-image" data-animate="fade-up">
     <img src="/delma-floor.jpg" alt="Garments and sewing stations on Delma’s factory floor" fetchpriority="high">
     <video id="factory-background" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
   </figure>
 </div></section>
-<section class="wrap section" id="catalog"><p class="eyebrow">GARMENT OPTIONS</p><h2>What are you making?</h2><p class="intro">Choose a category to start your quote. Tell us your preferred fabric, colours, sizes, and branding.</p>
-<p id="catalog-status" role="status">Loading garments…</p><div class="cards" id="catalog-cards"></div></section>
+<section class="wrap section" id="catalog" data-animate="fade-up"><p class="eyebrow">GARMENT OPTIONS</p><h2>What are you making?</h2><p class="intro">Choose a category to start your quote. Tell us your preferred fabric, colours, sizes, and branding.</p>
+<p id="catalog-status" role="status">Loading garments…</p><div class="cards" id="catalog-cards" data-animate="stagger"></div></section>
 <section class="showcase section" id="work"><div class="wrap">
   <div class="section-heading"><h2>Video Gallery</h2><a class="section-link" href="https://www.instagram.com/delmagarmentfactory/" target="_blank" rel="noopener noreferrer">More from Delma on Instagram</a></div>
-  <div class="work-grid">
+  <div class="work-grid" data-animate="stagger">
     <article class="work-card">
       <video class="work-visual" src="/factory-floor.mp4" poster="/delma-floor.jpg" controls muted playsinline preload="none" aria-label="Delma factory-floor video"></video>
       <div class="work-caption"><h3>On the factory floor</h3></div>
@@ -49,9 +54,9 @@
     </article>
   </div>
 </div></section>
-<section class="wrap section" id="about"><p class="eyebrow">ABOUT DELMA</p><h2>Delma Garment Factory</h2><p class="intro">Delma makes garments to order for teams, businesses, event organisers, and clothing brands. Our bulk-order range includes Nigerian native wear, T-shirts and polos, uniforms, workwear, and custom apparel.</p><p class="intro">Tell us what you want to make, how many pieces you need, and when you need them. Share your sizing, fabrics, colours, or branding requirements so we can quote for your batch.</p><a class="button" href="#quote">Request a bulk quote</a></section>
-<section class="process section" id="process"><div class="wrap"><p class="eyebrow">HOW IT WORKS</p><h2>From brief to batch.</h2><ol class="steps"><li><h3>Share your brief</h3><p>Send your garment type, quantity, and target date.</p></li><li><h3>Review your quote</h3><p>Agree on specifications, pricing, and schedule with Delma.</p></li><li><h3>Approve production</h3><p>Confirm your order so the factory can schedule your batch.</p></li></ol></div></section>
-<section class="wrap section quote" id="quote"><div><p class="eyebrow">BULK ORDERS</p><h2>Let’s talk about<br>your next batch.</h2><p>Share your requirements to request a quote. Have a reference photo or a question? You can also reach Delma on social media.</p><div class="social-links"><a href="https://www.facebook.com/delmagarmentfactory01/" rel="noopener noreferrer" target="_blank">Visit Delma on Facebook</a><a href="https://www.instagram.com/delmagarmentfactory/" rel="noopener noreferrer" target="_blank">Instagram</a></div></div>
+<section class="wrap section" id="about" data-animate="fade-up"><p class="eyebrow">ABOUT DELMA</p><h2>Delma Garment Factory</h2><p class="intro">Delma makes garments to order for teams, businesses, event organisers, and clothing brands. Our bulk-order range includes Nigerian native wear, T-shirts and polos, uniforms, workwear, and custom apparel.</p><p class="intro">Tell us what you want to make, how many pieces you need, and when you need them. Share your sizing, fabrics, colours, or branding requirements so we can quote for your batch.</p><a class="button" href="#quote">Request a bulk quote</a></section>
+<section class="process section" id="process"><div class="wrap" data-animate="fade-up"><p class="eyebrow">HOW IT WORKS</p><h2>From brief to batch.</h2><ol class="steps" data-animate="stagger"><li><h3>Share your brief</h3><p>Send your garment type, quantity, and target date.</p></li><li><h3>Review your quote</h3><p>Agree on specifications, pricing, and schedule with Delma.</p></li><li><h3>Approve production</h3><p>Confirm your order so the factory can schedule your batch.</p></li></ol></div></section>
+<section class="wrap section quote" id="quote" data-animate="stagger"><div><p class="eyebrow">BULK ORDERS</p><h2>Let’s talk about<br>your next batch.</h2><p>Share your requirements to request a quote. Have a reference photo or a question? You can also reach Delma on social media.</p><div class="social-links"><a href="https://www.facebook.com/delmagarmentfactory01/" rel="noopener noreferrer" target="_blank">Visit Delma on Facebook</a><a href="https://www.instagram.com/delmagarmentfactory/" rel="noopener noreferrer" target="_blank">Instagram</a></div></div>
 <form id="quote-form" class="panel form-grid">
 <label>Name or company<input name="customer" maxlength="120" autocomplete="organization" required></label>
 <label>Email<input name="email" type="email" maxlength="160" autocomplete="email" required></label>
@@ -70,6 +75,10 @@
 </form>
 <div id="workspace" hidden><div id="account-bar" class="account-bar" hidden><span id="identity"></span><button class="secondary" id="change-password">Change password</button><button class="secondary" id="sign-out">Sign out</button></div><div id="metrics" class="metrics"></div><nav class="tabs" aria-label="Factory modules"><button data-tab="Orders">Orders</button><button data-tab="Production">Production</button><button data-tab="Inventory">Inventory</button><button data-tab="Payments">Payments</button><button data-tab="Catalog" hidden>Catalog</button><button data-tab="Staff" hidden>Staff</button></nav><section id="records" class="panel"></section></div></section>
 </main>
-<footer><div class="wrap"><a class="brand" href="/"><img src="/delma-logo.jpg" width="108" height="61" alt="Delma Garment Factory"></a><nav class="social-links" aria-label="Social media"><a href="https://www.facebook.com/delmagarmentfactory01/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/delmagarmentfactory/" rel="noopener noreferrer" target="_blank">Instagram</a></nav></div></footer>
+<footer><div class="wrap" data-animate="fade-in"><a class="brand" href="/"><img src="/delma-logo.jpg" width="108" height="61" alt="Delma Garment Factory"></a><nav class="social-links" aria-label="Social media"><a href="https://www.facebook.com/delmagarmentfactory01/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/delmagarmentfactory/" rel="noopener noreferrer" target="_blank">Instagram</a></nav></div></footer>
 <dialog id="editor"><form method="dialog" class="form-grid"><div class="wide dialog-heading"><h2></h2><button type="button" data-close aria-label="Close dialog">×</button></div><div class="wide fields form-grid"></div><div class="wide"><button class="button">Save</button><p class="message" role="status"></p></div></form></dialog>
+<!-- thin scroll progress bar (driven by animations.js) -->
+<div class="scroll-progress" aria-hidden="true"></div>
+<!-- back-to-top control (revealed by animations.js) -->
+<button class="to-top" aria-label="Back to top" hidden></button>
 </body></html>
